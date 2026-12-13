@@ -1,0 +1,146 @@
+/* Basic reset keeps spacing predictable across browsers. */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at top, #293b43, #17232b 65%);
+    color: #f5f5f5;
+    font-family: Arial, sans-serif;
+}
+
+.game-container {
+    width: min(100%, 800px);
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+.score-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin: 18px 0;
+}
+
+.score-container h2 {
+    font-size: 1rem;
+}
+
+#game-message {
+    min-height: 1.25em;
+    margin: 10px 0 14px;
+    color: #d2d8df;
+}
+
+#start-screen {
+    margin: 20px auto;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(22, 33, 62, 0.9);
+}
+
+#start-screen p {
+    margin: 15px 0;
+    color: #d2d8df;
+}
+
+/* Keep the canvas responsive while preserving its square shape. */
+#game-board {
+    display: block;
+    /* Fit within both the available width and the space below the game controls. */
+    width: min(720px, 100%, calc(100vh - 270px));
+    width: min(720px, 100%, calc(100dvh - 270px));
+    aspect-ratio: 1;
+    height: auto;
+    margin: 0 auto;
+    border: 3px solid #e3d1a8;
+    border-radius: 5px;
+    background: #80ad58;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+}
+
+/* The author canvas rule above must not override the HTML hidden attribute. */
+[hidden] {
+    display: none !important;
+}
+
+.game-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+button {
+    margin: 16px 0;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 8px;
+    background: #e94560;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #cf344f;
+}
+
+button:focus-visible {
+    outline: 3px solid #f5d98d;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    body {
+        align-items: flex-start;
+        padding: 18px 12px;
+    }
+
+    .score-container {
+        gap: 18px;
+    }
+}
+
+/* Recover board space on short screens and in landscape orientation. */
+@media (max-height: 700px) {
+    body {
+        align-items: flex-start;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    h1 {
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+    }
+
+    .score-container {
+        margin: 8px 0;
+    }
+
+    #game-message {
+        margin: 4px 0 8px;
+    }
+
+    button {
+        margin: 8px 0;
+    }
+
+    #game-board {
+        width: min(720px, 100%, calc(100vh - 175px));
+        width: min(720px, 100%, calc(100dvh - 175px));
+    }
+}

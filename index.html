@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="game-container">
+        <h1>🐍 Snake Game</h1>
+
+        <!-- Intro shown before the first round starts. -->
+        <section id="start-screen" aria-labelledby="start-title">
+            <h2 id="start-title">Ready to Play?</h2>
+            <p>Use the arrow keys to follow the path, collect food, and reach the end of all three levels.</p>
+            <button id="start-btn" type="button">Start Game</button>
+        </section>
+
+        <!-- Scores stay visible while the round is in progress. -->
+        <section class="score-container" aria-label="Game scores">
+            <h2>Score: <span id="score">0</span></h2>
+            <h2>High Score: <span id="high-score">0</span></h2>
+            <h2>Level: <span id="level">1 — Easy</span></h2>
+        </section>
+
+        <p id="game-message" aria-live="polite">Complete the path to advance through the levels.</p>
+
+        <!-- The canvas is the surface where JavaScript draws the game. -->
+        <canvas id="game-board" width="720" height="720" hidden>
+            Your browser does not support the HTML canvas element.
+        </canvas>
+
+        <div class="game-controls" aria-label="Game controls">
+            <button id="restart-btn" type="button">Restart Game</button>
+            <button id="pause-btn" type="button">Pause</button>
+            <button id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+        </div>
+    </main>
+
+    <!-- Load shared settings before the scenery and game logic that use them. -->
+    <script src="js/config.js"></script>
+    <script src="js/scenery.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/game.js"></script>
+</body>
+
+</html>
