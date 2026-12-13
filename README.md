@@ -39,20 +39,3 @@ Snake-Game/
     └── game.js      # Controls, movement, scoring, and level progression
 ```
 
-The JavaScript files are loaded in order in `index.html`: configuration, scenery, audio, then game logic.
-
-## Deploy
-
-This is a static site, so it can be hosted without a backend or build command.
-Once deployed, share the website URL. The hosting service serves the home page automatically; players do not need to open a project file.
-
-### GitHub Pages
-
-1. Push this project to a GitHub repository, keeping the home page file and the `css/` and `js/` folders together in the repository root.
-2. In the repository, open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select the `main` branch and the root folder, then save.
-4. Open the published URL shown in the Pages settings.
-
-### Netlify
-
-Upload the project folder to [Netlify Drop](https://app.netlify.com/drop). Keep the home page file and the `css/` and `js/` folders together in the uploaded folder.
