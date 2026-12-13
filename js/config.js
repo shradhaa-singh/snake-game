@@ -13,6 +13,9 @@ const scoreElement = document.getElementById("score");
 const highScoreElement = document.getElementById("high-score");
 const levelElement = document.getElementById("level");
 const gameMessage = document.getElementById("game-message");
+const gameHud = document.getElementById("game-hud");
+const gameControls = document.getElementById("game-controls");
+const boardFrame = document.getElementById("board-frame");
 
 // The larger 720px canvas uses 24px grid squares to keep the whole route in view.
 const TILE_SIZE = 24;

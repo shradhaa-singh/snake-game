@@ -9,6 +9,10 @@ function startGame() {
     gameRunning = true;
     isPaused = false;
     startScreen.hidden = true;
+    gameHud.hidden = false;
+    gameMessage.hidden = false;
+    gameControls.hidden = false;
+    boardFrame.hidden = false;
     canvas.hidden = false;
     pauseButton.textContent = "Pause";
     gameMessage.textContent = "Follow the path to its far endpoint.";
@@ -41,6 +45,10 @@ function restartGame() {
     gameRunning = true;
     isPaused = false;
     startScreen.hidden = true;
+    gameHud.hidden = false;
+    gameMessage.hidden = false;
+    gameControls.hidden = false;
+    boardFrame.hidden = false;
     canvas.hidden = false;
     pauseButton.textContent = "Pause";
 
