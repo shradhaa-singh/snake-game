@@ -57,8 +57,6 @@ function playWinSound() {
 
 function toggleSound() {
     soundEnabled = !soundEnabled;
-    soundButton.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
-    soundButton.setAttribute("aria-pressed", String(soundEnabled));
 
     // The click that turns sound on also gives the browser permission to play it.
     if (soundEnabled) playTone(660, 0.12, "sine", 0, 0.05);

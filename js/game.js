@@ -1,241 +1,203 @@
-// 6. Starting, pausing, restarting, and ending the game
+const canvas = document.getElementById('game-board');
+const ctx = canvas.getContext('2d');
+const scoreElement = document.getElementById('score');
+const highScoreElement = document.getElementById('high-score');
+const statusElement = document.getElementById('game-status');
+const overlay = document.getElementById('game-overlay');
+const overlayKicker = document.getElementById('overlay-kicker');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayCopy = document.getElementById('overlay-copy');
+const restartButton = document.getElementById('restart-btn');
+const overlayRestart = document.getElementById('overlay-restart');
+const pauseButton = document.getElementById('pause-btn');
+const soundButton = document.getElementById('sound-btn');
 
+const CELL = 24;
+const SIZE = canvas.width / CELL;
+const SPEED = 210;
+let snake;
+let direction;
+let queuedDirection;
+let food;
+let score = 0;
+let best = Number(localStorage.getItem('snakeHighScore')) || 0;
+let timer;
+let playing = true;
+let paused = false;
 
-function startGame() {
-    if (gameStarted) return;
+highScoreElement.textContent = best;
 
-    initializeAudio();
-    gameStarted = true;
-    gameRunning = true;
-    isPaused = false;
-    startScreen.hidden = true;
-    gameHud.hidden = false;
-    gameMessage.hidden = false;
-    gameControls.hidden = false;
-    boardFrame.hidden = false;
-    canvas.hidden = false;
-    pauseButton.textContent = "Pause";
-    gameMessage.textContent = "Follow the path to its far endpoint.";
-    generateFood();
-
-    // Draw immediately so the player sees the full scene before the first move.
-    drawGame();
-    gameTimer = setInterval(moveSnake, LEVELS[currentLevelIndex].moveDelay);
-}
-
-function restartGame() {
-    // Clear any old timer first so restarting never creates two game loops.
-    clearInterval(gameTimer);
-    gameTimer = null;
-
-    initializeAudio();
-    currentLevelIndex = 0;
-    setActiveRoute(currentLevelIndex);
-    refreshPathDetails();
-    snake = makeStartingSnake();
-    direction = { ...startingDirection };
-    nextDirection = { ...direction };
+function resetGame() {
+    clearInterval(timer);
+    snake = [{ x: 12, y: 15 }, { x: 11, y: 15 }, { x: 10, y: 15 }];
+    direction = { x: 1, y: 0 };
+    queuedDirection = { ...direction };
     score = 0;
+    playing = true;
+    paused = false;
     scoreElement.textContent = score;
-    updateLevelDisplay();
-    gameMessage.textContent = "Follow the path to its far endpoint.";
-    generateFood();
-
-    gameStarted = true;
-    gameRunning = true;
-    isPaused = false;
-    startScreen.hidden = true;
-    gameHud.hidden = false;
-    gameMessage.hidden = false;
-    gameControls.hidden = false;
-    boardFrame.hidden = false;
-    canvas.hidden = false;
-    pauseButton.textContent = "Pause";
-
-    // Redraw immediately to remove the previous round from the canvas.
-    drawGame();
-    gameTimer = setInterval(moveSnake, LEVELS[currentLevelIndex].moveDelay);
+    statusElement.textContent = 'LIVE';
+    pauseButton.innerHTML = '<span class="pause-glyph">Ⅱ</span> Pause game <kbd>SPACE</kbd>';
+    overlay.hidden = true;
+    placeFood();
+    draw();
+    timer = setInterval(tick, SPEED);
 }
 
-function togglePause() {
-    if (!gameStarted || !gameRunning) return;
-
-    isPaused = !isPaused;
-    pauseButton.textContent = isPaused ? "Resume" : "Pause";
+function placeFood() {
+    do {
+        food = { x: Math.floor(Math.random() * SIZE), y: Math.floor(Math.random() * SIZE) };
+    } while (snake.some(part => part.x === food.x && part.y === food.y));
 }
 
-function gameOver() {
-    gameRunning = false;
-    clearInterval(gameTimer);
-    gameTimer = null;
-    gameMessage.textContent = "Game over. Press Restart Game to try again.";
-    playCollisionSound();
-    alert(`Game over! Your score: ${score}`);
-}
+function tick() {
+    if (!playing || paused) return;
+    direction = queuedDirection;
+    const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+    const eating = head.x === food.x && head.y === food.y;
+    const body = eating ? snake : snake.slice(0, -1);
 
-function playerWon() {
-    gameRunning = false;
-    clearInterval(gameTimer);
-    gameTimer = null;
-    gameMessage.textContent = `You beat all ${LEVELS.length} levels!`;
-    playWinSound();
-    alert(`You reached the end of the path! You won with ${score} points.`);
-}
-
-function updateLevelDisplay() {
-    const levelNumber = currentLevelIndex + 1;
-    const levelName = LEVELS[currentLevelIndex].name;
-    levelElement.textContent = `${levelNumber} — ${levelName}`;
-}
-
-function completeLevel() {
-    // Reaching the last endpoint finishes the whole game.
-    if (currentLevelIndex === LEVELS.length - 1) {
-        playerWon();
+    if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE || body.some(part => part.x === head.x && part.y === head.y)) {
+        endGame();
         return;
     }
 
-    currentLevelIndex++;
-    setActiveRoute(currentLevelIndex);
-    refreshPathDetails();
-    updateLevelDisplay();
-
-    // Begin the next level at the first endpoint with fresh snake and food.
-    clearInterval(gameTimer);
-    snake = makeStartingSnake();
-    direction = { ...startingDirection };
-    nextDirection = { ...direction };
-    playLevelSound();
-    generateFood();
-    gameMessage.textContent = `Level ${currentLevelIndex + 1}: ${LEVELS[currentLevelIndex].name}. Follow the path to the end.`;
-    drawGame();
-    gameTimer = setInterval(moveSnake, LEVELS[currentLevelIndex].moveDelay);
-}
-
-
-// 7. Moving, eating, and collision rules
-
-
-function moveSnake() {
-    if (!gameRunning || isPaused) return;
-
-    // Apply the latest valid key direction at the start of the next move.
-    direction = { ...nextDirection };
-    const newHead = {
-        x: snake[0].x + direction.x * TILE_SIZE,
-        y: snake[0].y + direction.y * TILE_SIZE
-    };
-    const willEatFood = food !== null && newHead.x === food.x && newHead.y === food.y;
-
-    // End the game if the new head leaves the canvas.
-    const hitWall = newHead.x < 0 || newHead.x >= canvas.width
-        || newHead.y < 0 || newHead.y >= canvas.height;
-    if (hitWall) {
-        gameOver();
-        return;
-    }
-
-    const nextGridX = newHead.x / TILE_SIZE;
-    const nextGridY = newHead.y / TILE_SIZE;
-    const isOnPath = pathCells.has(getCellKey(nextGridX, nextGridY));
-    if (!isOnPath || hitsScenery(nextGridX, nextGridY)) {
-        gameOver();
-        return;
-    }
-
-    // When not eating, the tail moves away on this turn, so it is safe to enter
-    // the tail's current square. Otherwise every body segment blocks the head.
-    const bodyToCheck = willEatFood ? snake : snake.slice(0, -1);
-    const hitSelf = bodyToCheck.some(segment => segment.x === newHead.x && segment.y === newHead.y);
-    if (hitSelf) {
-        gameOver();
-        return;
-    }
-
-    snake.unshift(newHead);
-
-    if (willEatFood) {
+    snake.unshift(head);
+    if (eating) {
         score += 10;
         scoreElement.textContent = score;
-        updateHighScore();
         playEatSound();
-        generateFood();
+        if (score > best) {
+            best = score;
+            highScoreElement.textContent = best;
+            localStorage.setItem('snakeHighScore', best);
+        }
+        placeFood();
     } else {
         snake.pop();
     }
-
-    drawGame();
-
-    // Reaching the far endpoint advances to the next level or wins the game.
-    if (getCellKey(newHead.x / TILE_SIZE, newHead.y / TILE_SIZE) === finishCell) {
-        completeLevel();
-    }
+    draw();
 }
 
-function changeDirection(event) {
-    const keyDirections = {
-        ArrowUp: { x: 0, y: -1 },
-        ArrowDown: { x: 0, y: 1 },
-        ArrowLeft: { x: -1, y: 0 },
-        ArrowRight: { x: 1, y: 0 }
-    };
-    const requestedDirection = keyDirections[event.key];
-
-    if (!requestedDirection || !gameRunning) return;
-    event.preventDefault(); // Arrow keys should move the snake, not scroll the page.
-
-    // Reject reversals against both the current and queued directions. Checking
-    // both prevents a quick series of key presses from turning into the body.
-    const reversesCurrentDirection = requestedDirection.x === -direction.x
-        && requestedDirection.y === -direction.y;
-    const reversesQueuedDirection = requestedDirection.x === -nextDirection.x
-        && requestedDirection.y === -nextDirection.y;
-
-    if (!reversesCurrentDirection && !reversesQueuedDirection) {
-        nextDirection = requestedDirection;
+function draw() {
+    ctx.fillStyle = '#18251e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(215, 233, 207, .045)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < SIZE; i++) {
+        const position = i * CELL + .5;
+        ctx.beginPath(); ctx.moveTo(position, 0); ctx.lineTo(position, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, position); ctx.lineTo(canvas.width, position); ctx.stroke();
     }
-}
 
-function generateFood() {
-    // Only consider cells after the snake's head, so food never appears behind it.
-    const headKey = getCellKey(snake[0].x / TILE_SIZE, snake[0].y / TILE_SIZE);
-    const headPathIndex = orderedPath.findIndex(cell => cell.key === headKey);
-    const cellsAhead = orderedPath.slice(headPathIndex + 1, -1); // Keep the finish tile clear.
+    // Fruit gets a soft glow and a crisp leaf so it reads clearly against the field.
+    const fx = food.x * CELL + CELL / 2;
+    const fy = food.y * CELL + CELL / 2;
+    ctx.save();
+    ctx.shadowColor = '#ff8168'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ff8168'; ctx.beginPath(); ctx.arc(fx, fy + 1, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#c9ee85'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(fx, fy - 6); ctx.quadraticCurveTo(fx + 2, fy - 12, fx + 7, fy - 10); ctx.stroke();
+    ctx.restore();
 
-    const availableCells = cellsAhead.filter(cell => {
-        const x = cell.x * TILE_SIZE;
-        const y = cell.y * TILE_SIZE;
-        const occupiedBySnake = snake.some(segment => segment.x === x && segment.y === y);
-        return !occupiedBySnake && !hitsScenery(cell.x, cell.y);
+    snake.forEach((part, index) => {
+        const inset = index === 0 ? 2 : 3;
+        const x = part.x * CELL + inset;
+        const y = part.y * CELL + inset;
+        const size = CELL - inset * 2;
+        ctx.fillStyle = index === 0 ? '#c9ee85' : `rgba(164, 207, 106, ${Math.max(.54, .95 - index * .012)})`;
+        roundedRect(ctx, x, y, size, size, index === 0 ? 7 : 6);
+        if (index === 0) drawEyes(x, y, size);
     });
+}
 
-    // There may be no free cell ahead near the endpoint; the snake can still finish.
-    if (availableCells.length === 0) {
-        food = null;
-        return;
+function roundedRect(context, x, y, width, height, radius) {
+    context.beginPath();
+    context.roundRect(x, y, width, height, radius);
+    context.fill();
+}
+
+function drawEyes(x, y, size) {
+    ctx.fillStyle = '#24331e';
+    const eyes = direction.x !== 0
+        ? [{ x: x + size / 2 + direction.x * 3, y: y + 6 }, { x: x + size / 2 + direction.x * 3, y: y + size - 6 }]
+        : [{ x: x + 6, y: y + size / 2 + direction.y * 3 }, { x: x + size - 6, y: y + size / 2 + direction.y * 3 }];
+    eyes.forEach(eye => { ctx.beginPath(); ctx.arc(eye.x, eye.y, 1.4, 0, Math.PI * 2); ctx.fill(); });
+}
+
+function endGame() {
+    playing = false;
+    clearInterval(timer);
+    statusElement.textContent = 'ROUND OVER';
+    overlayKicker.textContent = 'GAME OVER';
+    overlayTitle.textContent = score > 0 ? 'Nice run.' : 'One more try?';
+    overlayCopy.textContent = `Your score: ${score}`;
+    overlay.hidden = false;
+    playCollisionSound();
+}
+
+function setDirection(next) {
+    if ((next.x === -direction.x && next.y === -direction.y)
+        || (next.x === -queuedDirection.x && next.y === -queuedDirection.y)) return;
+    queuedDirection = next;
+}
+
+function togglePause() {
+    if (!playing) return;
+    paused = !paused;
+    statusElement.textContent = paused ? 'PAUSED' : 'LIVE';
+    pauseButton.innerHTML = paused
+        ? '<span class="pause-glyph">▶</span> Resume game <kbd>SPACE</kbd>'
+        : '<span class="pause-glyph">Ⅱ</span> Pause game <kbd>SPACE</kbd>';
+    draw();
+}
+
+document.addEventListener('keydown', event => {
+    const keys = {
+        ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 }, W: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 }, S: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 }, a: { x: -1, y: 0 }, A: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 }, d: { x: 1, y: 0 }, D: { x: 1, y: 0 }
+    };
+    if (keys[event.key]) {
+        event.preventDefault();
+        setDirection(keys[event.key]);
+    } else if (event.code === 'Space') {
+        event.preventDefault();
+        togglePause();
     }
+});
 
-    const cell = availableCells[Math.floor(Math.random() * availableCells.length)];
-    food = { x: cell.x * TILE_SIZE, y: cell.y * TILE_SIZE };
-}
+document.querySelectorAll('[data-dir]').forEach(button => button.addEventListener('click', () => {
+    const dirs = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+    setDirection(dirs[button.dataset.dir]);
+}));
 
-function updateHighScore() {
-    if (score <= highScore) return;
+let touchStart = null;
+canvas.addEventListener('touchstart', event => {
+    const touch = event.changedTouches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+canvas.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    setDirection(Math.abs(dx) > Math.abs(dy)
+        ? { x: Math.sign(dx), y: 0 }
+        : { x: 0, y: Math.sign(dy) });
+    event.preventDefault();
+}, { passive: false });
 
-    highScore = score;
-    highScoreElement.textContent = highScore;
-    localStorage.setItem("snakeHighScore", highScore);
-}
+restartButton.addEventListener('click', resetGame);
+overlayRestart.addEventListener('click', resetGame);
+pauseButton.addEventListener('click', togglePause);
+soundButton.addEventListener('click', () => {
+    toggleSound();
+    soundButton.innerHTML = `<span class="sound-glyph">♫</span> Sound ${soundEnabled ? 'on' : 'off'}`;
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+});
 
-// 8. Connect the page controls to the game functions
-
-startButton.addEventListener("click", startGame);
-restartButton.addEventListener("click", restartGame);
-pauseButton.addEventListener("click", togglePause);
-soundButton.addEventListener("click", toggleSound);
-document.addEventListener("keydown", changeDirection);
-
-
-// Show saved score and the initial level when the page loads.
-highScoreElement.textContent = highScore;
-updateLevelDisplay();
+resetGame();

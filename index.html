@@ -1,89 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snake Garden | Arcade Game</title>
+    <meta name="theme-color" content="#101916">
+    <title>Snake — Classic Arcade</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <main class="game-container">
-        <header class="game-header">
-            <div class="brand-mark" aria-hidden="true">🐍</div>
-            <div class="brand-copy">
-                <p class="eyebrow">ARCADE CABINET / 01</p>
-                <h1>SNAKE GARDEN</h1>
-            </div>
-            <p class="header-note">3 STAGES <span>•</span> 1 PLAYER</p>
+    <main class="game-shell">
+        <header class="topbar">
+            <a class="wordmark" href="#" aria-label="Snake home"><span class="brand-icon" aria-hidden="true">↗</span><span>SNAKE GAME<span class="wordmark-dot">.</span></span></a>
         </header>
 
-        <section id="start-screen" aria-labelledby="start-title">
-            <div class="intro-copy">
-                <p class="intro-kicker"><span class="kicker-dot"></span> PLAYER 1 // READY</p>
-                <h2 id="start-title">Ready to<br><span>slither?</span></h2>
-                <p class="intro-description">Collect fruit, stay on the garden trail, and clear all three stages. How high can you score?</p>
-
-                <div class="instruction-card">
-                    <span class="key-icon" aria-hidden="true">⌨</span>
-                    <span><strong>ARROW KEYS</strong><small>Follow the path to the finish</small></span>
+        <section class="game-layout" aria-label="Snake game">
+            <div class="game-main">
+                <div class="game-heading">
+                    <div>Eat, play and Beat your best🌟</div>
                 </div>
-
-                <button id="start-btn" class="button-primary" type="button">
-                    <span aria-hidden="true">▶</span> Start Game
-                </button>
+                <div class="board-wrap">
+                    <div class="board-topline"><span id="game-status">READY</span></div>
+                    <div class="board-frame">
+                        <canvas id="game-board" width="600" height="600" aria-label="Snake game board"></canvas>
+                        <div id="game-overlay" class="game-overlay" hidden>
+                            <div class="overlay-card"><span class="overlay-icon">↻</span><p id="overlay-kicker">GAME OVER</p><h2 id="overlay-title">Nice run.</h2><p id="overlay-copy">Your score: 0</p><button id="overlay-restart" class="primary-button" type="button">Play again <span>↗</span></button></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-pad" aria-label="Touch controls">
+                    <button data-dir="up" aria-label="Move up">↑</button>
+                    <div><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
+                </div>
             </div>
 
-            <!-- A small CSS illustration previews the garden setting. -->
-            <div class="intro-art" aria-hidden="true">
-                <div class="art-sun"></div>
-                <div class="art-hill art-hill-back"></div>
-                <div class="art-path"></div>
-                <div class="art-hill art-hill-front"></div>
-                <div class="art-tree art-tree-one"><i></i></div>
-                <div class="art-tree art-tree-two"><i></i></div>
-                <div class="art-snake"><i></i><i></i><i></i></div>
-                <div class="art-fruit"></div>
-                <div class="art-label">STAGE 01 / EASY</div>
-            </div>
+            <aside class="side-panel">
+                <section class="score-card"><div class="score-row"><span>Score</span><strong id="score">0</strong></div><div class="score-row best-row"><span>Best</span><strong id="high-score">0</strong></div></section>
+                <button id="restart-btn" class="primary-button restart-button" type="button">New game <span>↻</span></button>
+                <button id="pause-btn" class="quiet-button" type="button"><span class="pause-glyph">Ⅱ</span> Pause game <kbd>SPACE</kbd></button>
+                <button id="sound-btn" class="quiet-button" type="button" aria-pressed="true"><span class="sound-glyph">♫</span> Sound on</button>
+            </aside>
         </section>
-
-        <section id="game-hud" class="score-container" aria-label="Game scores" hidden>
-            <div class="stat-card">
-                <span class="stat-label">SCORE</span>
-                <strong id="score">0</strong>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">BEST</span>
-                <strong id="high-score">0</strong>
-            </div>
-            <div class="stat-card level-stat">
-                <span class="stat-label">CURRENT LEVEL</span>
-                <strong id="level">1 — Easy</strong>
-            </div>
-        </section>
-
-        <p id="game-message" class="game-message" aria-live="polite" hidden>Complete the path to advance through the levels.</p>
-
-        <div id="board-frame" class="board-frame" hidden>
-            <canvas id="game-board" width="720" height="720" hidden>
-                Your browser does not support the HTML canvas element.
-            </canvas>
-        </div>
-
-        <div id="game-controls" class="game-controls" aria-label="Game controls" hidden>
-            <button id="restart-btn" class="button-secondary" type="button">↻ Restart</button>
-            <button id="pause-btn" class="button-secondary" type="button">Ⅱ Pause</button>
-            <button id="sound-btn" class="button-secondary" type="button" aria-pressed="true">♫ Sound: On</button>
-        </div>
     </main>
-
-    <!-- Load shared settings before the scenery and game logic that use them. -->
-    <script src="js/config.js"></script>
-    <script src="js/scenery.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/game.js"></script>
 </body>
-
 </html>
